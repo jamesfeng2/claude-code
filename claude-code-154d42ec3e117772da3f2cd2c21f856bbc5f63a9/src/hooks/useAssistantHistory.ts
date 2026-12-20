@@ -19,6 +19,15 @@ import { convertSDKMessage } from '../remote/sdkMessageAdapter.js'
 import type { Message, SystemInformationalMessage } from '../types/message.js'
 import { logForDebugging } from '../utils/debug.js'
 
+
+/**
+input properties of object useAssistantHistory
+config tells it which remote session to load and whether history is enabled (viewerOnly).
+setMessages lets it add fetched history to the displayed messages.
+scrollRef lets it detect near-top scrolling to load older pages and preserve the viewport when messages are prepended.
+onPrepend is optional; use it to update other scroll-based UI, such as an unseen-message divide
+
+*/
 type Props = {
   /** Gated on viewerOnly — non-viewer sessions have no remote history to page. */
   config: RemoteSessionConfig | undefined
@@ -60,6 +69,24 @@ function pageToMessages(page: HistoryPage): Message[] {
 }
 
 /**
+function SessionViewer({ config }: { config: RemoteSessionConfig | undefined }) {
+  const [messages, setMessages] = useState<Message[]>([])
+  const scrollRef = useRef<ScrollBoxHandle | null>(null)
+
+  const { maybeLoadOlder } = useAssistantHistory({
+    config,
+    setMessages,
+    scrollRef,
+  })
+
+  // Call this from your existing scroll handler.
+  function onScroll(handle: ScrollBoxHandle) {
+    maybeLoadOlder(handle)
+  }
+
+  return <YourSessionUI messages={messages} scrollRef={scrollRef} onScroll={onScroll} />
+}
+
  * Lazy-load `claude assistant` history on scroll-up.
  *
  * On mount: fetch newest page via anchor_to_latest, prepend to messages.
