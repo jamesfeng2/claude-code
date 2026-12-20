@@ -1,3 +1,14 @@
+
+/**
+is module-level singleton state: 
+STATE stores the application data, 
+while exported functions provide the only supported way to read or mutate it
+
+
+
+*/
+
+
 import type { BetaMessageStreamParams } from '@anthropic-ai/sdk/resources/beta/messages/messages.mjs'
 import type { Attributes, Meter, MetricOptions } from '@opentelemetry/api'
 import type { logs } from '@opentelemetry/api-logs'
@@ -42,6 +53,13 @@ export type AttributedCounter = {
   add(value: number, additionalAttributes?: Attributes): void
 }
 
+
+/**
+STATE: State is the only main object containing session-wide values.
+Fields cover costs, durations, tokens, session identity, telemetry, caching, feature flags, and mode state.
+Initialized once by getInitialState()
+
+  */
 type State = {
   originalCwd: string
   // Stable project root - set once at startup (including by --worktree flag),
