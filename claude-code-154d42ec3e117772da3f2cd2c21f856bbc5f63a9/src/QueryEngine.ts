@@ -1228,6 +1228,15 @@ To preserve streaming, keep an async generator or use another streaming mechanis
  * ask the user for permissions or further input.
  *
  * Convenience wrapper around QueryEngine for one-shot usage.
+ 
+ The main caller is print mode in src/cli/print.ts, which consumes ask() with for await...of. 
+ 
+ It calls ask() for each prompt, passing the shared conversation message array and file cache between calls.
+ 
+ So although the class comment describes one engine per conversation, 
+ this caller creates a new engine per ask() invocation; 
+ 
+ conversation continuity comes from the state passed back in, not a long-lived QueryEngine instance
  */
 export async function* ask({
   commands,
