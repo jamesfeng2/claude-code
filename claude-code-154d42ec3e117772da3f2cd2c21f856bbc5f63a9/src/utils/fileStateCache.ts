@@ -176,3 +176,41 @@ export function mergeFileStateCaches(
   }
   return merged
 }
+
+/**
+const first = createFileStateCacheWithSizeLimit(10)
+first.set('/src/app.ts', {
+  content: 'version 1',
+  timestamp: 100,
+  offset: undefined,
+  limit: undefined,
+})
+first.set('/src/old.ts', {
+  content: 'keep this',
+  timestamp: 200,
+  offset: undefined,
+  limit: undefined,
+})
+
+const second = createFileStateCacheWithSizeLimit(10)
+second.set('/src/app.ts', {
+  content: 'version 2',
+  timestamp: 300, // newer, so this replaces first's entry
+  offset: undefined,
+  limit: undefined,
+})
+second.set('/src/old.ts', {
+  content: 'older copy',
+  timestamp: 150, // older, so it is ignored
+  offset: undefined,
+  limit: undefined,
+})
+second.set('/src/new.ts', {
+  content: 'new file',
+  timestamp: 250, // only in second, so it is added
+  offset: undefined,
+  limit: undefined,
+})
+
+const merged = mergeFileStateCaches(first, second)
+*/
