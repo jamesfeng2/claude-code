@@ -148,33 +148,44 @@ const snipProjection = feature('HISTORY_SNIP')
 /* eslint-enable @typescript-eslint/no-require-imports */
 
 export type QueryEngineConfig = {
+ // execution env
   cwd: string
   tools: Tools
   commands: Command[]
   mcpClients: MCPServerConnection[]
   agents: AgentDefinition[]
+ 
+ // app state and permission
   canUseTool: CanUseToolFn
   getAppState: () => AppState
   setAppState: (f: (prev: AppState) => AppState) => void
+
+ // converstion continuity
   initialMessages?: Message[]
   readFileCache: FileStateCache
+  abortController?: AbortController
+  orphanedPermission?: OrphanedPermission
+
+ // prompt and model behavior
   customSystemPrompt?: string
   appendSystemPrompt?: string
   userSpecifiedModel?: string
   fallbackModel?: string
   thinkingConfig?: ThinkingConfig
+  jsonSchema?: Record<string, unknown>
+
+ //execute limits
   maxTurns?: number
   maxBudgetUsd?: number
   taskBudget?: { total: number }
-  jsonSchema?: Record<string, unknown>
   verbose?: boolean
+
+ //SDK output
   replayUserMessages?: boolean
   /** Handler for URL elicitations triggered by MCP tool -32042 errors. */
   handleElicitation?: ToolUseContext['handleElicitation']
   includePartialMessages?: boolean
   setSDKStatus?: (status: SDKStatus) => void
-  abortController?: AbortController
-  orphanedPermission?: OrphanedPermission
   /**
    * Snip-boundary handler: receives each yielded system message plus the
    * current mutableMessages store. Returns undefined if the message is not a
@@ -186,6 +197,8 @@ export type QueryEngineConfig = {
    * projectSnippedView; QueryEngine truncates here to bound memory in long
    * headless sessions (no UI to preserve).
    */
+
+ // historyy callback for replaying 
   snipReplay?: (
     yieldedSystemMsg: Message,
     store: Message[],
@@ -225,7 +238,17 @@ export class QueryEngine {
     this.readFileState = config.readFileCache
     this.totalUsage = EMPTY_USAGE
   }
+/**
+AsyncGenerator<SDKMessage, void, unknown> lets submitMessage() emit multiple messages over time, 
+which callers consume with for await...of. A Promise resolves once with one value.
 
+You could change it to Promise<SDKMessage[]>, 
+but that would collect messages and return them only when the whole query finishes—losing 
+streaming behavior and potentially using more memory. 
+
+To preserve streaming, keep an async generator or use another streaming mechanism, such as a ReadableStream
+
+*/
   async *submitMessage(
     prompt: string | ContentBlockParam[],
     options?: { uuid?: string; isMeta?: boolean },
