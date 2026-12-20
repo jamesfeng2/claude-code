@@ -30,6 +30,22 @@ export type HistoryAuthCtx = {
 /** Prepare auth + headers + base URL once, reuse across pages. 
 this will be created once when component mount
 stored as ref to prevent React render
+React hook that consumes it, keep api apart from UI and scroll behavior
+
+src/hooks/useAssistantHistory.ts
+ctx should not be rebuilt per page; 
+reusing it for related paginated requests
+createHistoryAuthCtx also calls prepareApiRequest(), 
+while fetchPage only needs the existing baseUrl and headers.
+
+  useEffect(() => {
+    if (!enabled || !config) return
+    let cancelled = false
+    void (async () => {
+      const ctx = await createHistoryAuthCtx(config.sessionId).catch(() => null)
+      if (!ctx || cancelled) return
+      ctxRef.current = ctx
+      const page = await fetchLatestEvents(ctx)
 */
 export async function createHistoryAuthCtx(
   sessionId: string,
@@ -46,7 +62,7 @@ export async function createHistoryAuthCtx(
 }
 
 
-/*
+/**
 retrun expecting object: 
 {
   events: [
@@ -100,3 +116,39 @@ export async function fetchOlderEvents(
 ): Promise<HistoryPage | null> {
   return fetchPage(ctx, { limit, before_id: beforeId }, 'fetchOlderEvents')
 }
+
+
+/**
+
+Axio server receives a GET request like /v1/sessions/sess_123/events?limit=100&anchor_to_latest=true
+
+import express from 'express'
+
+const app = express()
+
+app.get('/v1/sessions/:sessionId/events', (req, res) => {
+  const limit = Number(req.query.limit ?? 100)
+  const anchorToLatest = req.query.anchor_to_latest === 'true'
+
+  console.log({
+    sessionId: req.params.sessionId,
+    limit,
+    anchorToLatest,
+    beforeId: req.query.before_id,
+    organization: req.header('x-organization-uuid'),
+  })
+
+  // Replace this with events from your database.
+  res.json({
+    data: [], // SDKMessage[] in chronological order
+    has_more: false,
+    first_id: null,
+    last_id: null,
+  })
+})
+
+app.listen(3000, () => console.log('Mock history API listening on :3000'))
+
+
+*/
+
