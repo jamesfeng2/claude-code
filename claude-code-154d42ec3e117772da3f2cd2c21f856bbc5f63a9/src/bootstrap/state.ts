@@ -4,7 +4,14 @@ is module-level singleton state:
 STATE stores the application data, 
 while exported functions provide the only supported way to read or mutate it
 
-
+	
+// Business-purpose groups:
+// - Session identity and project context
+// - Usage, cost, timing, and token accounting
+// - Telemetry and diagnostics
+// - Session flags, settings, authentication, and prompts
+// - Plan/auto mode, hooks, cron tasks, teams, and skills
+// - Prompt-cache and channel configuration
 
 */
 
@@ -446,6 +453,8 @@ function getInitialState(): State {
 // AND ESPECIALLY HERE
 const STATE: State = getInitialState()
 
+/////////////////////////////////////////////////////////////
+// Session identity and project context
 export function getSessionId(): SessionId {
   return STATE.sessionId
 }
@@ -558,6 +567,9 @@ export function setDirectConnectServerUrl(url: string): void {
   STATE.directConnectServerUrl = url
 }
 
+
+/////////////////////////////////////////////////////////
+// Usage, cost, timing, and turn accounting
 export function addToTotalDurationState(
   duration: number,
   durationWithoutRetries: number,
@@ -667,7 +679,8 @@ export function setStatsStore(
 ): void {
   STATE.statsStore = store
 }
-
+////////////////////////////
+// Interaction and scroll scheduling
 /**
  * Marks that an interaction occurred.
  *
