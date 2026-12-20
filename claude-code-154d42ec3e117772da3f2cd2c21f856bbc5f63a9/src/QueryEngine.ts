@@ -238,6 +238,9 @@ export class QueryEngine {
     this.readFileState = config.readFileCache
     this.totalUsage = EMPTY_USAGE
   }
+
+
+ 
 /**
 AsyncGenerator<SDKMessage, void, unknown> lets submitMessage() emit multiple messages over time, 
 which callers consume with for await...of. A Promise resolves once with one value.
