@@ -138,7 +138,15 @@ export function useAssistantHistory({
   }
 
   /** Prepend a page at the front, with scroll-anchor snapshot for non-initial.
-   *  Replaces the sentinel (always at index 0 when present) in-place. */
+   *  Replaces the sentinel (always at index 0 when present) in-place. 
+
+useCallback() return the same ref until a dependency change
+
+convert page to message object
+update cursorRef.current
+if not init, snapshot scroll position
+Updates the loading/start sentinel.   
+   */
   const prepend = useCallback(
     (page: HistoryPage, isInitial: boolean) => {
       const msgs = pageToMessages(page)
