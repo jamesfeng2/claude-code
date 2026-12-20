@@ -1,6 +1,37 @@
 import { LRUCache } from 'lru-cache'
 import { normalize } from 'path'
 
+/**
+
+const cache = createFileStateCacheWithSizeLimit(100)
+
+// Empty cache
+cache.size // 0
+
+// Fully read file
+cache.set('/project/src/app.ts', {
+  content: 'export const version = 1\n',
+  timestamp: 1730000000000,
+  offset: undefined,
+  limit: undefined,
+})
+
+// Partial view from auto-injection.
+// `content` stores the raw disk content, even if the model saw only part of it.
+cache.set('/project/CLAUDE.md', {
+  content: '# Instructions\n<!-- internal note -->\nUse TypeScript.',
+  timestamp: 1730000001000,
+  offset: undefined,
+  limit: undefined,
+  isPartialView: true,
+})
+
+cache.get('/project/src/app.ts') // FileState, or undefined if not cached
+cache.has('/project/CLAUDE.md')   // true
+cache.size                       // 2
+
+*/
+
 export type FileState = {
   content: string
   timestamp: number
@@ -97,6 +128,9 @@ export class FileStateCache {
  * Uses LRUCache's built-in size-based eviction to prevent memory bloat.
  * Note: Images are not cached (see FileReadTool) so size limit is mainly
  * for large text files, notebooks, and other editable content.
+ 
+  call it when setting up a bounded cache for their work
+   by the MCP entrypoint, CLI printing, query helpers, and the Agent tool.
  */
 export function createFileStateCacheWithSizeLimit(
   maxEntries: number,
@@ -126,6 +160,8 @@ export function cloneFileStateCache(cache: FileStateCache): FileStateCache {
 }
 
 // Merge two file state caches, with more recent entries (by timestamp) overriding older ones
+// src/cli/print.ts merges readFileState with pendingSeeds
+// src/services/PromptSuggestion/speculation.ts merges caches into readFileState.current
 export function mergeFileStateCaches(
   first: FileStateCache,
   second: FileStateCache,
