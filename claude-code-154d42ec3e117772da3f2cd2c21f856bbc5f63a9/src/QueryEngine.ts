@@ -5,13 +5,33 @@
 
 | Business purpose | What it handles |
 |---|---|
-| **Conversation lifecycle and state**         | Holds the conversation’s messages, abort controller, permission denials, usage totals, file cache, and per-turn tracking. |
-| **Preparing a request**                     | Sets the working directory, chooses model and thinking settings, builds system/user context, and configures structured-output enforcement. |
-| **Processing user input**                   | Runs prompt input through command processing, including slash commands, attachments, model changes, and allowed-tool updates. |
-| **Transcript persistence**                   | Records user and assistant messages, compact boundaries, progress, and attachments so sessions can be resumed. |
-| **Running the query and adapting its stream** | Calls `query()`, processes the yielded messages, and converts relevant events into SDK messages. |
-| **Enforcing limits and reporting outcomes** | Checks turn, budget, and structured-output limits; returns results with usage, cost, duration, stop reason, and errors. |
-| **Engine controls and accessors**         | Supports interruption and exposes messages, file state, session ID, and model updates. |
+| **Conversation lifecycle and state**         | 
+Holds the conversation’s messages, 
+abort controller, permission denials, usage totals, file cache, and per-turn tracking. |
+
+| **Preparing a request**                     | 
+Sets the working directory, chooses model and thinking settings, 
+builds system/user context, and configures structured-output enforcement. |
+
+| **Processing user input**                   | 
+Runs prompt input through command processing, including slash commands, attachments, model changes, 
+and allowed-tool updates. |
+
+| **Transcript persistence**                   | 
+Records user and assistant messages, compact boundaries, progress, and attachments 
+so sessions can be resumed. |
+
+| **Running the query and adapting its stream** | 
+Calls `query()`, processes the yielded messages, and converts relevant events into SDK messages. |
+
+| **Enforcing limits and reporting outcomes** | 
+Checks turn, budget, and structured-output limits; 
+returns results with usage, cost, duration, stop reason, and errors. |
+
+| **Engine controls and accessors**         | 
+Supports interruption and exposes messages, file state, session ID, and model updates. |
+
+
 | **One-shot convenience wrapper**         | `ask()` constructs an engine for a single prompt, delegates to `submitMessage()`, and syncs the updated file cache back. |
 
 In short, it sits between input handling and the lower-level query/API loop: it prepares a turn, coordinates its state and persistence, then shapes the outcome for the SDK.
