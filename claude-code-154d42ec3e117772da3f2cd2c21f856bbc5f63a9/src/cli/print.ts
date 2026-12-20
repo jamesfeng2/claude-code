@@ -390,6 +390,82 @@ The user cannot receive your response until the team is completely shut down.
 
 Shut down your team and prepare your final response for the user.`
 
+
+`
+
+implements the headless CLI/SDK runtime, enabling Claude Code to run programmatically: 
+processing prompts, streaming responses, managing tools and permissions, handling sessions, 
+and integrating MCP servers
+
+
+
+## Session and runtime orchestration
+
+- [`runHeadless`](https://github.com/jamesfeng2/claude-code/blob/94e79b7cca570f518c24194833967a350d7baebd/claude-code-154d42ec3e117772da3f2cd2c21f856bbc5f63a9/src/cli/print.ts#L455): Runs the application in non-interactive, SDK/headless mode.
+- [`runHeadlessStreaming`](https://github.com/jamesfeng2/claude-code/blob/94e79b7cca570f518c24194833967a350d7baebd/claude-code-154d42ec3e117772da3f2cd2c21f856bbc5f63a9/src/cli/print.ts#L976): Streams command execution and SDK output continuously.
+- `run`: Coordinates plugin installation, MCP updates, command processing, query execution, and shutdown.
+- `drainCommandQueue`: Processes queued prompts, notifications, and permission responses.
+- `isMainThread`: Restricts command processing to the primary agent.
+- [`getStructuredIO`](https://github.com/jamesfeng2/claude-code/blob/94e79b7cca570f518c24194833967a350d7baebd/claude-code-154d42ec3e117772da3f2cd2c21f856bbc5f63a9/src/cli/print.ts#L5199): Creates the inbound/outbound protocol transport used by streaming and SDK callers.
+
+## Prompt and message management
+
+- [`trackReceivedMessageUuid`](https://github.com/jamesfeng2/claude-code/blob/94e79b7cca570f518c24194833967a350d7baebd/claude-code-154d42ec3e117772da3f2cd2c21f856bbc5f63a9/src/cli/print.ts#L398): Detects duplicate incoming messages and controls UUID history size.
+- [`toBlocks`](https://github.com/jamesfeng2/claude-code/blob/94e79b7cca570f518c24194833967a350d7baebd/claude-code-154d42ec3e117772da3f2cd2c21f856bbc5f63a9/src/cli/print.ts#L419): Normalizes prompt strings and content blocks.
+- [`joinPromptValues`](https://github.com/jamesfeng2/claude-code/blob/94e79b7cca570f518c24194833967a350d7baebd/claude-code-154d42ec3e117772da3f2cd2c21f856bbc5f63a9/src/cli/print.ts#L428): Combines multiple queued prompts into one turn.
+- [`canBatchWith`](https://github.com/jamesfeng2/claude-code/blob/94e79b7cca570f518c24194833967a350d7baebd/claude-code-154d42ec3e117772da3f2cd2c21f856bbc5f63a9/src/cli/print.ts#L443): Determines whether adjacent commands can share an AI turn.
+- [`removeInterruptedMessage`](https://github.com/jamesfeng2/claude-code/blob/94e79b7cca570f518c24194833967a350d7baebd/claude-code-154d42ec3e117772da3f2cd2c21f856bbc5f63a9/src/cli/print.ts#L4875): Removes the user message interrupted by a stop or cancellation.
+- [`loadInitialMessages`](https://github.com/jamesfeng2/claude-code/blob/94e79b7cca570f518c24194833967a350d7baebd/claude-code-154d42ec3e117772da3f2cd2c21f856bbc5f63a9/src/cli/print.ts#L4893): Restores conversation history and session state for resumed sessions.
+
+## AI tool and permission governance
+
+- [`createCanUseToolWithPermissionPrompt`](https://github.com/jamesfeng2/claude-code/blob/94e79b7cca570f518c24194833967a350d7baebd/claude-code-154d42ec3e117772da3f2cd2c21f856bbc5f63a9/src/cli/print.ts#L4149): Converts an MCP permission prompt into a tool authorization callback.
+- [`getCanUseToolFn`](https://github.com/jamesfeng2/claude-code/blob/94e79b7cca570f518c24194833967a350d7baebd/claude-code-154d42ec3e117772da3f2cd2c21f856bbc5f63a9/src/cli/print.ts#L4267): Resolves and validates the configured tool used to approve or deny actions.
+- [`handleSetPermissionMode`](https://github.com/jamesfeng2/claude-code/blob/94e79b7cca570f518c24194833967a350d7baebd/claude-code-154d42ec3e117772da3f2cd2c21f856bbc5f63a9/src/cli/print.ts#L4568): Applies permission modes and rejects unavailable modes.
+- [`handleOrphanedPermissionResponse`](https://github.com/jamesfeng2/claude-code/blob/94e79b7cca570f518c24194833967a350d7baebd/claude-code-154d42ec3e117772da3f2cd2c21f856bbc5f63a9/src/cli/print.ts#L5241): Processes permission decisions that arrive after their original request has expired.
+
+## MCP integration and configuration
+
+- `registerElicitationHandlers`: Connects MCP elicitation requests to SDK and CLI handling.
+- `updateSdkMcp`: Synchronizes SDK-managed MCP servers and their tools.
+- `applyMcpServerChanges`: Applies dynamic MCP additions, removals, and configuration updates.
+- `buildMcpServerStatuses`: Builds MCP connection-status data for SDK consumers.
+- [`handleMcpSetServers`](https://github.com/jamesfeng2/claude-code/blob/94e79b7cca570f518c24194833967a350d7baebd/claude-code-154d42ec3e117772da3f2cd2c21f856bbc5f63a9/src/cli/print.ts#L5353): Updates SDK and process-based MCP servers while enforcing enterprise policy.
+- [`reconcileMcpServers`](https://github.com/jamesfeng2/claude-code/blob/94e79b7cca570f518c24194833967a350d7baebd/claude-code-154d42ec3e117772da3f2cd2c21f856bbc5f63a9/src/cli/print.ts#L5450): Reconciles the desired MCP server set with the active set.
+- [`toScopedConfig`](https://github.com/jamesfeng2/claude-code/blob/94e79b7cca570f518c24194833967a350d7baebd/claude-code-154d42ec3e117772da3f2cd2c21f856bbc5f63a9/src/cli/print.ts#L5316): Adds dynamic-server scope metadata to an MCP process configuration.
+
+## Plugins and tool assembly
+
+- `buildAllTools`: Combines built-in, SDK, plugin, dynamic-MCP, and app-state tools.
+- `installPluginsAndApplyMcpInBackground`: Installs plugins asynchronously and applies their MCP servers.
+- `refreshPluginState`: Reloads plugin-provided commands, agents, hooks, and MCP configuration.
+- `applyPluginMcpDiff`: Applies newly changed plugin MCP integrations.
+
+## SDK protocol and session state
+
+- [`handleInitializeRequest`](https://github.com/jamesfeng2/claude-code/blob/94e79b7cca570f518c24194833967a350d7baebd/claude-code-154d42ec3e117772da3f2cd2c21f856bbc5f63a9/src/cli/print.ts#L4336): Processes SDK initialization and returns capabilities, hooks, agents, modes, MCP servers, and account data.
+- [`handleRewindFiles`](https://github.com/jamesfeng2/claude-code/blob/94e79b7cca570f518c24194833967a350d7baebd/claude-code-154d42ec3e117772da3f2cd2c21f856bbc5f63a9/src/cli/print.ts#L4520): Reverts files to a session checkpoint and reports removed files and diff statistics.
+- `injectModelSwitchBreadcrumbs`: Records model changes into the conversation so later turns retain the context.
+- `forwardMessagesToBridge`: Sends SDK messages to an active remote or REPL bridge.
+- [`emitLoadError`](https://github.com/jamesfeng2/claude-code/blob/94e79b7cca570f518c24194833967a350d7baebd/claude-code-154d42ec3e117772da3f2cd2c21f856bbc5f63a9/src/cli/print.ts#L4841): Emits a structured SDK error for session-loading failures.
+
+## Channels and external notifications
+
+- [`handleChannelEnable`](https://github.com/jamesfeng2/claude-code/blob/94e79b7cca570f518c24194833967a350d7baebd/claude-code-154d42ec3e117772da3f2cd2c21f856bbc5f63a9/src/cli/print.ts#L4662): Enables channel-based inbound notifications for approved MCP servers.
+- [`reregisterChannelHandlerAfterReconnect`](https://github.com/jamesfeng2/claude-code/blob/94e79b7cca570f518c24194833967a350d7baebd/claude-code-154d42ec3e117772da3f2cd2c21f856bbc5f63a9/src/cli/print.ts#L4786): Restores channel handlers after an MCP reconnection.
+- `onPermissionPrompt`, `respondError`, and channel notification callbacks: Provide interactive authorization, error reporting, and inbound message routing.
+
+## Lifecycle, status, and operational telemetry
+
+- `sigintHandler`: Gracefully shuts down on Ctrl+C.
+- `rateLimitListener`: Emits authentication and usage-limit status.
+- `permission mode listener`: Streams permission-mode changes to SDK consumers.
+- `authStatusSubscriber`: Streams AWS authentication status.
+- idle timeout, shutdown cleanup, and session-state callbacks: Manage resource cleanup and diagnose stuck sessions.
+- `isValidStatus`: Normalizes background-agent completion status.
+
+`
+
 // Track message UUIDs received during the current session runtime
 const MAX_RECEIVED_UUIDS = 10_000
 const receivedMessageUuids = new Set<UUID>()
