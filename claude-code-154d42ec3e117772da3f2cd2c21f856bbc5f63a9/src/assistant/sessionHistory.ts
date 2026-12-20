@@ -27,7 +27,10 @@ export type HistoryAuthCtx = {
   headers: Record<string, string>
 }
 
-/** Prepare auth + headers + base URL once, reuse across pages. */
+/** Prepare auth + headers + base URL once, reuse across pages. 
+this will be created once when component mount
+stored as ref to prevent React render
+*/
 export async function createHistoryAuthCtx(
   sessionId: string,
 ): Promise<HistoryAuthCtx> {
@@ -42,6 +45,18 @@ export async function createHistoryAuthCtx(
   }
 }
 
+
+/*
+retrun expecting object: 
+{
+  events: [
+    /* SDKMessage objects, in chronological order */
+  ],
+  firstId: "evt_001",
+  hasMore: true,
+}
+
+*/
 async function fetchPage(
   ctx: HistoryAuthCtx,
   params: Record<string, string | number | boolean>,
